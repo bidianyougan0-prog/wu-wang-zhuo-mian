@@ -306,6 +306,19 @@
     transition:transform .25s ease;max-width:92vw;text-align:center}
   .toast.show{transform:translate(-50%,0)}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+  /* 武語書架 */
+  .book-tools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  .book-tools input{flex:1;min-width:180px}
+  .book-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+  .book-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .book-card img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:var(--surface2)}
+  .book-body{padding:10px}.book-body h3{margin:0 0 4px;font-size:15px}
+  .book-body p{margin:0 0 8px;color:var(--muted);font-size:12px;line-height:1.5}
+  .book-prog{height:6px;background:var(--surface2);border-radius:99px;overflow:hidden;margin:8px 0}
+  .book-prog i{display:block;height:100%;background:var(--accent);width:0}
+  .book-actions{display:flex;gap:6px;flex-wrap:wrap}
+  .daily-word{font-size:20px;font-weight:700;color:var(--accent)}
 </style>
 </head>
 <body data-cards="medium">
@@ -507,6 +520,30 @@
   </section>
 
   <!-- 筆記 + 待辦 -->
+
+  <section data-sec-id="bookshelf" id="wuBookshelf">
+    <h2>📚 武語書架</h2>
+    <p class="muted">15 本書全部在這裏：課本、手冊、字典、作業、闖關和武王文集。點封面或「閱讀」即開 PDF；進度只存在這部裝置。</p>
+    <div class="box">
+      <div>今日武語詞</div>
+      <div class="daily-word" id="dailyWord">載入中…</div>
+      <p class="muted" id="dailyWordDesc"></p>
+      <button class="btn small" type="button" id="quizBtn">武語小測驗</button>
+      <span class="muted" id="quizMsg"></span>
+      <div class="book-actions" style="margin-top:10px">
+        <a class="mini" href="https://weipei-offical.itch.io/chip-brawl-3d" target="_blank" rel="noopener">Chip Brawl 3D</a>
+        <a class="mini" href="https://dide-maps-site.pages.dev/" target="_blank" rel="noopener">DiDe Maps</a>
+        <a class="mini" href="https://discord.gg/VzqQWNmWEX" target="_blank" rel="noopener">武王刷機小天才 Discord</a>
+        <a class="mini" href="https://github.com/bidianyougan0-prog/wu-wang-zhuo-mian" target="_blank" rel="noopener">桌面 GitHub</a>
+      </div>
+    </div>
+    <div class="book-tools">
+      <input class="txt" id="bookSearch" type="search" placeholder="搜尋書名、分類…" aria-label="搜尋武語書">
+      <span id="bookCats"></span>
+    </div>
+    <div class="book-grid" id="bookGrid"></div>
+    <p class="listempty hide" id="bookEmpty">找不到這本書，換個關鍵字試試。</p>
+  </section>
   <section data-sec-id="notes">
     <div class="sec-head"><h2>筆記與待辦</h2><span class="tag">NOTES &amp; TODO</span><span class="line"></span></div>
     <div class="duo">
@@ -2066,6 +2103,49 @@
   renderBests();
   applySettings();
   applyFilter();
+})();
+</script>
+
+<script>
+(function(){
+  var BOOKS=[{"title": "武語幼兒園課本", "cat": "課本", "file": "wu-yu-kindergarten.pdf", "cover": "wu-yu-kindergarten-cover.jpg", "desc": "14頁 · 看圖說話、兒歌、王刷聯合"}, {"title": "武語教科書（小學）", "cat": "課本", "file": "wu-yu-textbook.pdf", "cover": "wu-yu-textbook-cover.jpg", "desc": "22頁 · 故事、生字、詩歌園地"}, {"title": "武語中學課本", "cat": "課本", "file": "wu-yu-secondary.pdf", "cover": "wu-yu-secondary-cover.jpg", "desc": "22頁 · 語言學、密文、考試專區"}, {"title": "武語課本·進階", "cat": "課本", "file": "wu-yu-ke-ben-jin-jie.pdf", "cover": "wu-yu-ke-ben-jin-jie-cover.jpg", "desc": "28頁 · 12課進階"}, {"title": "武語課本·刷機芯片專題", "cat": "課本", "file": "wu-yu-ke-ben-shua-ji-xin-pian.pdf", "cover": "wu-yu-ke-ben-shua-ji-xin-pian-cover.jpg", "desc": "28頁 · 芯片與刷機詞彙"}, {"title": "武語語言手冊", "cat": "手冊字典", "file": "wu-yu-language-handbook.pdf", "cover": "wu-yu-language-handbook-cover.jpg", "desc": "純武文字專章、片武文、手勢"}, {"title": "武語字典（100頁）", "cat": "手冊字典", "file": "wu-yu-dictionary-100.pdf", "cover": "wu-yu-dictionary-100-cover.jpg", "desc": "100頁 · 26,712字同音組"}, {"title": "武語文字書（100頁）", "cat": "手冊字典", "file": "wu-yu-wenzi-shu-100.pdf", "cover": "wu-yu-wenzi-shu-100-cover.jpg", "desc": "100頁 · 片武文、音標、現代詩"}, {"title": "武語大字典（1000頁）", "cat": "手冊字典", "file": "wu-yu-da-zi-dian-1000.pdf", "cover": "wu-yu-da-zi-dian-1000-cover.jpg", "desc": "1000頁 · 字義、造詞、例句"}, {"title": "武語作業本一", "cat": "作業闖關", "file": "wu-yu-zuo-ye-ben-yi.pdf", "cover": "wu-yu-zuo-ye-ben-yi-cover.jpg", "desc": "39頁 · 練習"}, {"title": "武語作業本二·造詞寫作", "cat": "作業闖關", "file": "wu-yu-zuo-ye-ben-er-zao-ci.pdf", "cover": "wu-yu-zuo-ye-ben-er-zao-ci-cover.jpg", "desc": "39頁 · 造詞寫作"}, {"title": "武語作業答案冊", "cat": "作業闖關", "file": "wu-yu-zuo-ye-da-an.pdf", "cover": "wu-yu-zuo-ye-da-an-cover.jpg", "desc": "38頁 · 答案"}, {"title": "武語闖關任務書", "cat": "作業闖關", "file": "wu-yu-chuang-guan-ren-wu-shu.pdf", "cover": "wu-yu-chuang-guan-ren-wu-shu-cover.jpg", "desc": "26頁 · 24關加畢業證書"}, {"title": "武王好還是壞", "cat": "武王文集", "file": "wu-shua-shuo-wu-wang-500zi.pdf", "cover": "wu-shua-shuo-wu-wang-500zi-cover.jpg", "desc": "500字 · 武刷說武王"}, {"title": "武王自傳", "cat": "武王文集", "file": "wu-wang-autobiography.pdf", "cover": "wu-wang-autobiography-cover.jpg", "desc": "虛構培根民國自傳"}];
+  var words=[["王刷聯合","wa sha li he · ᐯᔕᓕᕻ · 天下無敵，零食退散！"],["武刷","wu sha · ᐳᔕ · 翻機王"],["武語","wu xu · ᐳᔱ"],["刷機俠","sha ji xi · 武王"],["芯片片片","xi pi pi pi · 芯片朋友"],["零食退散","li shi tu sa · 存錢罐口號"],["天下無敵","ti xa wu di"]];
+  var day=Math.floor(Date.now()/86400000)%words.length;
+  document.getElementById('dailyWord').textContent=words[day][0];
+  document.getElementById('dailyWordDesc').textContent=words[day][1];
+  var quiz=[["「王刷聯合」的武語拼音是？","wa sha li he"],["純武文字右下雙缺口代表甚麼？","韻尾 -n"],["「武刷」的片武文是？","ᐳᔕ"],["外框代表甚麼？","聲母"]];
+  var qi=0;
+  document.getElementById('quizBtn').addEventListener('click',function(){
+    var q=quiz[qi%quiz.length]; qi++;
+    var a=prompt(q[0]);
+    document.getElementById('quizMsg').textContent=(a===null?'':(a.trim()===q[1]?'答對了！王刷聯合！':'答案是：'+q[1]));
+  });
+  var prog={}; try{prog=JSON.parse(localStorage.getItem('wuBookProgress')||'{}')}catch(e){}
+  var cat='全部', cats=['全部'].concat(BOOKS.map(function(b){return b.cat}).filter(function(v,i,a){return a.indexOf(v)===i}));
+  var catBox=document.getElementById('bookCats');
+  cats.forEach(function(c){var b=document.createElement('button');b.type='button';b.className='mini';b.textContent=c;b.onclick=function(){cat=c;render()};catBox.appendChild(b)});
+  function save(){try{localStorage.setItem('wuBookProgress',JSON.stringify(prog))}catch(e){}}
+  function render(){
+    var q=(document.getElementById('bookSearch').value||'').trim();
+    var grid=document.getElementById('bookGrid'); grid.innerHTML=''; var shown=0;
+    BOOKS.forEach(function(b){
+      if(cat!=='全部'&&b.cat!==cat)return;
+      if(q&&(b.title+b.cat+b.desc).indexOf(q)<0)return;
+      shown++; var p=prog[b.file]||0;
+      var card=document.createElement('article'); card.className='book-card';
+      var bookHref=(b.file==='wu-yu-dictionary-100.pdf'?'https://github.com/bidianyougan0-prog/wu-wang-zhuo-mian/releases/download/wu-yu-books-v1/wu-yu-dictionary-100.pdf':'books/'+b.file);card.innerHTML='<a href="'+bookHref+'" target="_blank" rel="noopener"><img loading="lazy" src="covers/'+b.cover+'" alt="'+b.title+'封面"></a>'+
+        '<div class="book-body"><h3>'+b.title+'</h3><p>'+b.cat+' · '+b.desc+'</p>'+
+        '<div class="book-prog"><i style="width:'+p+'%"></i></div><p>閱讀進度 '+p+'%</p>'+
+        '<div class="book-actions"><a class="mini" href="'+bookHref+'" target="_blank" rel="noopener">閱讀</a>'+
+        '<button class="mini" type="button" data-p="25">25%</button><button class="mini" type="button" data-p="50">50%</button>'+
+        '<button class="mini" type="button" data-p="100">讀完</button></div></div>';
+      card.querySelectorAll('[data-p]').forEach(function(btn){btn.onclick=function(){prog[b.file]=+btn.getAttribute('data-p');save();render()}});
+      grid.appendChild(card);
+    });
+    document.getElementById('bookEmpty').classList.toggle('hide',shown>0);
+  }
+  document.getElementById('bookSearch').addEventListener('input',render);
+  render();
 })();
 </script>
 </body>
